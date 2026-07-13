@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE TURNBUCKLE — WWE News, Videos &amp; Squares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#0b0d12;
+    --canvas-2:#14161d;
+    --card:#1a1d26;
+    --rope:#e2273c;
+    --rope-dim:#8f1b28;
+    --gold:#d4af37;
+    --gold-soft:#f0d878;
+    --chalk:#f5f1e8;
+    --steel:#7a8093;
+    --line:rgba(245,241,232,0.09);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--canvas);
+    color:var(--chalk);
+    font-family:'Barlow', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{display:block; max-width:100%;}
+
+  .display{font-family:'Anton', sans-serif; letter-spacing:0.01em; text-transform:uppercase;}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    text-transform:uppercase;
+    letter-spacing:0.18em;
+    font-size:0.72rem;
+    color:var(--gold);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* subtle ring-canvas texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(226,39,60,0.10), transparent 40%),
+      radial-gradient(circle at 85% 0%, rgba(212,175,55,0.08), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------------- HEADER ---------------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,13,18,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+    max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Anton', sans-serif;
+    font-size:1.5rem;
+    letter-spacing:0.03em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo .sq{
+    width:26px; height:26px;
+    border:3px solid var(--gold);
+    display:inline-flex; align-items:center; justify-content:center;
+    transform:rotate(45deg);
+    flex-shrink:0;
+  }
+  .logo .sq::after{
+    content:"";
+    width:9px; height:9px;
+    background:var(--rope);
+  }
+  .navlinks{display:flex; gap:32px; font-family:'Barlow Condensed', sans-serif; text-transform:uppercase; font-weight:600; letter-spacing:0.06em; font-size:0.95rem;}
+  .navlinks a{position:relative; padding:4px 0; color:var(--chalk); opacity:0.85; transition:opacity .2s;}
+  .navlinks a:hover{opacity:1; color:var(--gold-soft);}
+  .navlinks{display:none;}
+  @media(min-width:760px){ .navlinks{display:flex;} }
+  .live-tag{
+    font-family:'Space Mono', monospace; font-size:0.7rem; letter-spacing:0.1em;
+    background:var(--rope); color:var(--chalk); padding:5px 10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .live-tag .dot{width:6px; height:6px; border-radius:50%; background:var(--chalk); animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    position:relative; z-index:1;
+    padding:64px 24px 56px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero-grid{
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:1fr; gap:36px;
+  }
+  @media(min-width:900px){ .hero-grid{grid-template-columns:1.35fr 1fr; align-items:end;} }
+  .hero-kicker{
+    font-family:'Space Mono', monospace; color:var(--rope);
+    letter-spacing:0.18em; text-transform:uppercase; font-size:0.78rem;
+    margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .hero-kicker::before{content:""; width:28px; height:2px; background:var(--rope);}
+  .hero h1{
+    font-size:clamp(2.6rem, 6vw, 4.6rem);
+    line-height:0.96;
+    margin-bottom:20px;
+  }
+  .hero h1 span{color:var(--gold);}
+  .hero p{color:var(--steel); font-size:1.08rem; max-width:52ch; margin-bottom:26px;}
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Barlow Condensed', sans-serif; text-transform:uppercase; font-weight:700;
+    letter-spacing:0.05em; font-size:1rem;
+    padding:13px 26px; border:2px solid var(--gold);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .2s;
+  }
+  .btn-solid{background:var(--gold); color:var(--canvas);}
+  .btn-solid:hover{background:var(--gold-soft); border-color:var(--gold-soft);}
+  .btn-ghost{color:var(--chalk); border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--chalk);}
+
+  .hero-side{
+    border:1px solid var(--line); background:var(--card);
+    padding:22px;
+  }
+  .hero-side .eyebrow{margin-bottom:14px; display:block;}
+  .ticker-item{
+    display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--line);
+    font-family:'Barlow Condensed', sans-serif;
+  }
+  .ticker-item:last-child{border-bottom:none; padding-bottom:0;}
+  .ticker-item .num{color:var(--rope); font-family:'Anton',sans-serif; font-size:1.15rem; width:26px; flex-shrink:0;}
+  .ticker-item .txt{font-size:1.02rem; font-weight:500;}
+  .ticker-item .txt small{display:block; color:var(--steel); font-family:'Space Mono',monospace; font-size:0.68rem; letter-spacing:0.06em; margin-top:3px; text-transform:uppercase;}
+
+  /* ---------------- SECTION HEADERS ---------------- */
+  section{position:relative; z-index:1; padding:64px 0;}
+  section + section{border-top:1px solid var(--line);}
+  .sec-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    margin-bottom:34px; flex-wrap:wrap; gap:12px;
+  }
+  .sec-head h2{font-size:clamp(1.9rem, 4vw, 2.7rem);}
+  .sec-head .eyebrow{display:block; margin-bottom:8px;}
+  .sec-tag{
+    font-family:'Space Mono', monospace; font-size:0.75rem; color:var(--steel);
+    border:1px solid var(--line); padding:6px 12px;
+  }
+
+  /* ---------------- NEWS GRID ---------------- */
+  .news-grid{
+    display:grid; grid-template-columns:1fr; gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media(min-width:640px){ .news-grid{grid-template-columns:1fr 1fr;} }
+  @media(min-width:980px){ .news-grid{grid-template-columns:repeat(3,1fr);} }
+  .news-card{
+    background:var(--canvas-2);
+    padding:26px;
+    display:flex; flex-direction:column; gap:14px;
+    transition:background .2s;
+  }
+  .news-card:hover{background:var(--card);}
+  .news-card .tag{
+    font-family:'Space Mono', monospace; font-size:0.68rem; letter-spacing:0.1em;
+    color:var(--gold); text-transform:uppercase;
+  }
+  .news-card h3{font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:700; line-height:1.15;}
+  .news-card p{color:var(--steel); font-size:0.95rem; flex-grow:1;}
+  .news-card .meta{
+    font-family:'Space Mono', monospace; font-size:0.7rem; color:var(--steel);
+    display:flex; justify-content:space-between; padding-top:12px; border-top:1px solid var(--line);
+  }
+  .news-card .meta a{color:var(--gold-soft);}
+
+  /* ---------------- VIDEOS ---------------- */
+  .video-grid{display:grid; grid-template-columns:1fr; gap:24px;}
+  @media(min-width:760px){ .video-grid{grid-template-columns:repeat(3,1fr);} }
+  .video-card{background:var(--card); border:1px solid var(--line);}
+  .video-frame{position:relative; width:100%; aspect-ratio:16/9; background:#000;}
+  .video-frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+  .video-card .vinfo{padding:16px 18px;}
+  .video-card h4{font-family:'Barlow Condensed',sans-serif; font-size:1.1rem; font-weight:600; margin-bottom:4px;}
+  .video-card .vinfo small{font-family:'Space Mono',monospace; font-size:0.68rem; color:var(--steel); text-transform:uppercase; letter-spacing:0.05em;}
+
+  /* ---------------- PHOTOS (illustrated spotlight cards) ---------------- */
+  .photo-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px;
+  }
+  @media(min-width:700px){ .photo-grid{grid-template-columns:repeat(4,1fr);} }
+  .photo-card{
+    position:relative; aspect-ratio:3/4; overflow:hidden;
+    border:1px solid var(--line);
+    display:flex; align-items:flex-end;
+  }
+  .photo-card .bg{
+    position:absolute; inset:0;
+  }
+  .photo-card .cap{
+    position:relative; z-index:2; padding:14px;
+    font-family:'Barlow Condensed', sans-serif; font-weight:600; font-size:0.95rem;
+    color:var(--chalk);
+    background:linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    width:100%;
+  }
+  .photo-card .cap small{display:block; font-family:'Space Mono',monospace; font-size:0.62rem; color:var(--gold-soft); letter-spacing:0.08em; margin-bottom:4px; text-transform:uppercase;}
+  .photo-card svg{position:absolute; inset:0; width:100%; height:100%;}
+
+  /* ---------------- ARTICLES ---------------- */
+  .article-list{display:flex; flex-direction:column;}
+  .article-row{
+    display:grid; grid-template-columns:64px 1fr; gap:22px;
+    padding:26px 0; border-top:1px solid var(--line);
+    align-items:start;
+  }
+  .article-row:last-child{border-bottom:1px solid var(--line);}
+  .article-row .aidx{font-family:'Anton',sans-serif; font-size:2rem; color:var(--rope-dim);}
+  .article-row h3{font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:700; margin-bottom:8px;}
+  .article-row p{color:var(--steel); max-width:70ch; margin-bottom:10px;}
+  .article-row .meta{font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--gold-soft); text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* ---------------- SQUARES (signature) ---------------- */
+  .squares-wrap{
+    background:var(--canvas-2);
+    border:1px solid var(--line);
+    padding:32px;
+  }
+  .squares-board{
+    display:grid;
+    grid-template-columns:36px repeat(3, 1fr);
+    grid-template-rows:36px repeat(3, 1fr);
+    gap:6px;
+    max-width:760px;
+    margin:0 auto;
+  }
+  .sq-corner{background:transparent;}
+  .sq-colhead, .sq-rowhead{
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif; color:var(--gold);
+    font-size:1rem; background:var(--card); border:1px solid var(--line);
+  }
+  .sq-cell{
+    position:relative; aspect-ratio:16/10; overflow:hidden;
+    border:1px solid var(--line);
+    cursor:pointer;
+    background:#000;
+  }
+  .sq-cell .thumb{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    filter:saturate(0.85) brightness(0.75);
+    transition:transform .35s ease, filter .35s ease;
+  }
+  .sq-cell:hover .thumb{transform:scale(1.06); filter:saturate(1) brightness(0.9);}
+  .sq-cell .num{
+    position:absolute; top:6px; left:6px; z-index:3;
+    font-family:'Anton',sans-serif; font-size:1rem;
+    color:var(--canvas); background:var(--gold);
+    width:24px; height:24px; display:flex; align-items:center; justify-content:center;
+  }
+  .sq-cell .play{
+    position:absolute; inset:0; z-index:3;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sq-cell .play svg{width:38px; height:38px; opacity:0.92; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.6));}
+  .sq-cell .cellcap{
+    position:absolute; left:0; right:0; bottom:0; z-index:3;
+    padding:8px 10px 7px;
+    background:linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:0.8rem; line-height:1.15;
+  }
+  .sq-cell iframe{position:absolute; inset:0; width:100%; height:100%; border:0; z-index:4;}
+  .sq-cell.playing .thumb, .sq-cell.playing .play, .sq-cell.playing .num{display:none;}
+
+  .squares-note{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    max-width:760px; margin:18px auto 0;
+    font-family:'Space Mono', monospace; font-size:0.72rem; color:var(--steel);
+    letter-spacing:0.03em;
+  }
+  .squares-note .gold{color:var(--gold-soft);}
+
+  /* ---------------- FOOTER ---------------- */
+  footer{
+    padding:44px 24px 34px; border-top:1px solid var(--line);
+    position:relative; z-index:1;
+  }
+  .foot-wrap{
+    max-width:1180px; margin:0 auto;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  footer .logo{font-size:1.15rem;}
+  footer .fine{font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--steel); max-width:56ch; line-height:1.6;}
+
+  ::selection{background:var(--rope); color:var(--chalk);}
+  :focus-visible{outline:2px solid var(--gold-soft); outline-offset:2px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="#top" class="logo"><span class="sq"></span>THE TURNBUCKLE</a>
+    <nav class="navlinks">
+      <a href="#news">News</a>
+      <a href="#videos">Videos</a>
+      <a href="#photos">Photos</a>
+      <a href="#articles">Articles</a>
+      <a href="#squares">Squares</a>
+    </nav>
+    <span class="live-tag"><span class="dot"></span>ON THE AIR</span>
+  </div>
+</header>
+
+<div id="top"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-kicker">Ring Report — July 13, 2026</div>
+      <h1>SAMI ZAYN SHOCKS<br>NIGHT OF CHAMPIONS<span>.</span></h1>
+      <p>Zayn dethrones both Cody Rhodes and Gunther in one night to walk out Undisputed WWE Champion — and CM Punk is already circling for SummerSlam. Get every headline, highlight and photo from the squared circle, all in one place.</p>
+      <div class="btn-row">
+        <a href="#news" class="btn btn-solid">Latest Headlines</a>
+        <a href="#squares" class="btn btn-ghost">Play Wrestling Squares</a>
+      </div>
+    </div>
+    <div class="hero-side">
+      <span class="eyebrow">Trending Right Now</span>
+      <div class="ticker-item">
+        <span class="num">01</span>
+        <span class="txt">Gunther unleashes a brutal attack on Cody Rhodes<small>Raw — July 6, 2026</small></span>
+      </div>
+      <div class="ticker-item">
+        <span class="num">02</span>
+        <span class="txt">Rhea Ripley gives a major update on her injury<small>Fox Sports</small></span>
+      </div>
+      <div class="ticker-item">
+        <span class="num">03</span>
+        <span class="txt">Sheamus confirms his WWE departure<small>Rajah.com</small></span>
+      </div>
+      <div class="ticker-item">
+        <span class="num">04</span>
+        <span class="txt">WWE unveils the official Money in the Bank poster<small>Rajah.com</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Backstage &amp; Beyond</span>
+        <h2>Latest News</h2>
+      </div>
+      <span class="sec-tag">Updated hourly</span>
+    </div>
+
+    <div class="news-grid">
+      <div class="news-card">
+        <span class="tag">SmackDown</span>
+        <h3>Cody Rhodes challenges CM Punk to a title match</h3>
+        <p>The American Nightmare calls out the Undisputed WWE Champion face-to-face, setting the tone for a heated build toward SummerSlam.</p>
+        <div class="meta"><span>2 hours ago</span><a href="https://www.wwe.com/shows/smackdown" target="_blank" rel="noopener">via WWE.com →</a></div>
+      </div>
+      <div class="news-card">
+        <span class="tag">Raw</span>
+        <h3>Oba Femi puts Brock Lesnar on notice</h3>
+        <p>The Ruler tells Paul Heyman he intends to end Lesnar's run inside Hell in a Cell when the two collide at SummerSlam.</p>
+        <div class="meta"><span>6 hours ago</span><a href="https://www.youtube.com/watch?v=pPERYTQVR-M" target="_blank" rel="noopener">Watch →</a></div>
+      </div>
+      <div class="news-card">
+        <span class="tag">Injury Update</span>
+        <h3>Rhea Ripley breaks silence on her recovery</h3>
+        <p>After weeks on the sidelines, the WWE Women's Champion shares a candid update on where her injury recovery currently stands.</p>
+        <div class="meta"><span>7 hours ago</span><a href="https://www.foxsports.com/wwe" target="_blank" rel="noopener">via Fox Sports →</a></div>
+      </div>
+      <div class="news-card">
+        <span class="tag">SmackDown</span>
+        <h3>Baron Corbin returns to lay waste backstage</h3>
+        <p>A returning Corbin blindsides both Trick Williams and Carmelo Hayes in a chaotic segment nobody saw coming.</p>
+        <div class="meta"><span>1 day ago</span><a href="https://www.wwe.com/shows/smackdown" target="_blank" rel="noopener">via WWE.com →</a></div>
+      </div>
+      <div class="news-card">
+        <span class="tag">Farewell</span>
+        <h3>Sheamus confirms his exit from WWE</h3>
+        <p>The Celtic Warrior posts a heartfelt public message closing the book on his run with the company after years on the roster.</p>
+        <div class="meta"><span>1 day ago</span><a href="https://rajah.com/" target="_blank" rel="noopener">via Rajah.com →</a></div>
+      </div>
+      <div class="news-card">
+        <span class="tag">Premium Live Event</span>
+        <h3>Official Money in the Bank 2026 poster revealed</h3>
+        <p>WWE pulls back the curtain on the key art for this summer's ladder-match spectacular, fueling fresh cash-in speculation.</p>
+        <div class="meta"><span>2 days ago</span><a href="https://rajah.com/" target="_blank" rel="noopener">via Rajah.com →</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Watch</span>
+        <h2>Latest Videos</h2>
+      </div>
+      <span class="sec-tag">Straight from WWE's channel</span>
+    </div>
+
+    <div class="video-grid">
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/CmYUhl_Sj40" title="Full SmackDown highlights, July 10, 2026" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="vinfo">
+          <h4>Full SmackDown Highlights</h4>
+          <small>July 10, 2026 · CM Punk, Cody Rhodes, Gunther</small>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/WLLhAIBGYes" title="Full Raw highlights, July 6, 2026" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="vinfo">
+          <h4>Full Raw Highlights</h4>
+          <small>July 6, 2026 · Sami Zayn vs. CM Punk</small>
+        </div>
+      </div>
+      <div class="video-card">
+        <div class="video-frame">
+          <iframe src="https://www.youtube.com/embed/IRhvYdhOgTM" title="Top 10 SmackDown moments, July 3, 2026" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="vinfo">
+          <h4>Top 10 SmackDown Moments</h4>
+          <small>July 3, 2026 · Week's biggest moments</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTOS -->
+<section id="photos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Ringside Gallery</span>
+        <h2>Latest Photos</h2>
+      </div>
+      <span class="sec-tag">Illustrated recaps</span>
+    </div>
+
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+</section>
+
+<!-- ARTICLES -->
+<section id="articles">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Deep Dives</span>
+        <h2>Featured Articles</h2>
+      </div>
+      <span class="sec-tag">Analysis &amp; opinion</span>
+    </div>
+
+    <div class="article-list">
+      <div class="article-row">
+        <span class="aidx">01</span>
+        <div>
+          <h3>Inside Sami Zayn's stunning title win — and what it means for SummerSlam</h3>
+          <p>By pinning both Cody Rhodes and Gunther on the same night, Sami Zayn didn't just capture the Undisputed WWE Championship — he blew up the entire summer roadmap. With CM Punk circling and Rhodes owed a rematch, the title picture heading into SummerSlam is as unpredictable as it's been in years.</p>
+          <span class="meta">Analysis · via WWE.com</span>
+        </div>
+      </div>
+      <div class="article-row">
+        <span class="aidx">02</span>
+        <div>
+          <h3>Gunther's war path: why the Ring General is the most dangerous man on Raw</h3>
+          <p>After blindsiding Cody Rhodes ahead of his title shot, Gunther has re-established himself as the roster's most physical threat. We break down how the former World Champion is using pure aggression to force his way back into the title conversation.</p>
+          <span class="meta">Opinion · via Bleacher Report</span>
+        </div>
+      </div>
+      <div class="article-row">
+        <span class="aidx">03</span>
+        <div>
+          <h3>The tag division is quietly having its best year in a decade</h3>
+          <p>Between the Street Profits, The Vision, and a resurgent Judgment Day, the tag team scene has become must-watch television again. Here's how a stacked division turned into one of WWE's most reliable sources of drama.</p>
+          <span class="meta">Feature · via Wrestling Inc.</span>
+        </div>
+      </div>
+      <div class="article-row">
+        <span class="aidx">04</span>
+        <div>
+          <h3>Farewell to a Celtic Warrior: looking back on Sheamus' WWE run</h3>
+          <p>As Sheamus closes the book on his time with the company, we revisit the brawler's journey from bruising newcomer to multi-time champion and locker-room mainstay.</p>
+          <span class="meta">Retrospective · via Rajah.com</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SQUARES -->
+<section id="squares">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">The Signature Feature</span>
+        <h2>YouTube Wrestling Squares</h2>
+      </div>
+      <span class="sec-tag">Click any square to play</span>
+    </div>
+
+    <div class="squares-wrap">
+      <p style="color:var(--steel); max-width:62ch; margin-bottom:26px; font-size:0.98rem;">
+        Nine squares, nine moments from this week in WWE. Just like a squared circle — pick a box, and it plays right where you are.
+      </p>
+      <div class="squares-board" id="squaresBoard">
+        <div class="sq-corner"></div>
+        <div class="sq-colhead">RAW</div>
+        <div class="sq-colhead">SMACKDOWN</div>
+        <div class="sq-colhead">TOP 10</div>
+
+        <div class="sq-rowhead">A</div>
+        <div class="sq-cell" data-id="WLLhAIBGYes" data-title="Full Raw Highlights — July 6">
+          <img class="thumb" src="https://img.youtube.com/vi/WLLhAIBGYes/hqdefault.jpg" alt="">
+          <span class="num">1</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Full Raw Highlights — July 6</span>
+        </div>
+        <div class="sq-cell" data-id="CmYUhl_Sj40" data-title="Full SmackDown Highlights — July 10">
+          <img class="thumb" src="https://img.youtube.com/vi/CmYUhl_Sj40/hqdefault.jpg" alt="">
+          <span class="num">2</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Full SmackDown Highlights — July 10</span>
+        </div>
+        <div class="sq-cell" data-id="IRhvYdhOgTM" data-title="Top 10 SmackDown Moments — July 3">
+          <img class="thumb" src="https://img.youtube.com/vi/IRhvYdhOgTM/hqdefault.jpg" alt="">
+          <span class="num">3</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Top 10 SmackDown Moments — July 3</span>
+        </div>
+
+        <div class="sq-rowhead">B</div>
+        <div class="sq-cell" data-id="wGUC80SvNjY" data-title="Gunther Attacks Cody Rhodes">
+          <img class="thumb" src="https://img.youtube.com/vi/wGUC80SvNjY/hqdefault.jpg" alt="">
+          <span class="num">4</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Gunther Attacks Cody Rhodes</span>
+        </div>
+        <div class="sq-cell" data-id="jDu7LnN8DxQ" data-title="Rhodes &amp; Uso Challenge Sami Zayn">
+          <img class="thumb" src="https://img.youtube.com/vi/jDu7LnN8DxQ/hqdefault.jpg" alt="">
+          <span class="num">5</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Rhodes &amp; Uso Challenge Sami Zayn</span>
+        </div>
+        <div class="sq-cell" data-id="pPERYTQVR-M" data-title="Oba Femi Calls Out Brock Lesnar">
+          <img class="thumb" src="https://img.youtube.com/vi/pPERYTQVR-M/hqdefault.jpg" alt="">
+          <span class="num">6</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Oba Femi Calls Out Brock Lesnar</span>
+        </div>
+
+        <div class="sq-rowhead">C</div>
+        <div class="sq-cell" data-id="n5pDtVPoBPE" data-title="LA Knight Confronts Seth Rollins">
+          <img class="thumb" src="https://img.youtube.com/vi/n5pDtVPoBPE/hqdefault.jpg" alt="">
+          <span class="num">7</span>
+          <span class="play">▶</span>
+          <span class="cellcap">LA Knight Confronts Seth Rollins</span>
+        </div>
+        <div class="sq-cell" data-id="Vkam7pveHbo" data-title="Bayley's Emotional Plea to Lyra Valkyria">
+          <img class="thumb" src="https://img.youtube.com/vi/Vkam7pveHbo/hqdefault.jpg" alt="">
+          <span class="num">8</span>
+          <span class="play">▶</span>
+          <span class="cellcap">Bayley's Plea to Lyra Valkyria</span>
+        </div>
+        <div class="sq-cell" data-id="7w-NILj9PJg" data-title="SmackDown Full Show — July 3">
+          <img class="thumb" src="https://img.youtube.com/vi/7w-NILj9PJg/hqdefault.jpg" alt="">
+          <span class="num">9</span>
+          <span class="play">▶</span>
+          <span class="cellcap">SmackDown Full Show — July 3</span>
+        </div>
+      </div>
+
+      <div class="squares-note">
+        <span>Board resets weekly with fresh WWE uploads.</span>
+        <span class="gold">9 / 9 squares filled</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-wrap">
+    <a href="#top" class="logo"><span class="sq"></span>THE TURNBUCKLE</a>
+    <p class="fine">Fan-built news hub. Not affiliated with WWE. Video content embedded via YouTube's player and linked to its original source; all trademarks belong to their respective owners.</p>
+  </div>
+</footer>
+
+<script>
+  // Squares: click to play inline
+  document.querySelectorAll('.sq-cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      if(cell.classList.contains('playing')) return;
+      const id = cell.getAttribute('data-id');
+      const title = cell.getAttribute('data-title') || 'WWE video';
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+      iframe.title = title;
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.allowFullscreen = true;
+      cell.appendChild(iframe);
+      cell.classList.add('playing');
+    });
+    cell.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter' || e.key === ' ') cell.click();
+    });
+    cell.setAttribute('tabindex','0');
+    cell.setAttribute('role','button');
+  });
+
+  // Illustrated photo cards — generated SVG "spotlight" graphics, no external images
+  const photoData = [
+    { cap:"SmackDown", sub:"Punk & Rhodes face off", c1:"#e2273c", c2:"#0b0d12" },
+    { cap:"Raw", sub:"Gunther's brutal attack", c1:"#d4af37", c2:"#14161d" },
+    { cap:"Night of Champions", sub:"Zayn's title moment", c1:"#8f1b28", c2:"#0b0d12" },
+    { cap:"SmackDown", sub:"Corbin's chaotic return", c1:"#7a8093", c2:"#0b0d12" }
+  ];
+  const grid = document.getElementById('photoGrid');
+  photoData.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.innerHTML = `
+      <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="grad${i}" cx="50%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="${p.c2}" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="300" height="400" fill="${p.c2}"/>
+        <rect width="300" height="400" fill="url(#grad${i})"/>
+        <g opacity="0.5" stroke="${p.c1}" stroke-width="2">
+          <line x1="0" y1="120" x2="300" y2="120"/>
+          <line x1="0" y1="280" x2="300" y2="280"/>
+        </g>
+        <circle cx="150" cy="150" r="70" fill="none" stroke="${p.c1}" stroke-width="3" opacity="0.6"/>
+      </svg>
+      <div class="cap"><small>WWE Photo</small>${p.cap}<br>${p.sub}</div>
+    `;
+    grid.appendChild(card);
+  });
+</script>
+
+</body>
+</html>
